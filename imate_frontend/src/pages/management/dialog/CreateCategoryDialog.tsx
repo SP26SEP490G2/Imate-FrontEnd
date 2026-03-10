@@ -7,11 +7,11 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 
 import { AddCategory } from "@/services/categoryService";
 import type { CategorySubmit } from "@/types/request/category.request";
@@ -39,7 +39,7 @@ export function CreateCategoryDialog({
     setLoading(true);
 
     if (!name.trim()) {
-      setError("Vui lòng nhập tên danh mục");
+      toast.error("Vui lòng nhập tên thể loại");
       setLoading(false);
       return;
     }
@@ -69,6 +69,8 @@ export function CreateCategoryDialog({
           <DialogTitle className="text-xl font-semibold text-white">
             Thêm thể loại mới
           </DialogTitle>
+          <DialogDescription>
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -89,11 +91,6 @@ export function CreateCategoryDialog({
               autoFocus
             />
           </div>
-
-          {/* Error message dưới input (cho các lỗi khác) */}
-          {error && (
-            <p className="text-sm text-red-400">{error}</p>
-          )}
 
           <DialogFooter>
             <DialogClose asChild>
