@@ -7,11 +7,11 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 
 import { AddCategory } from "@/services/categoryService";
 import type { CategorySubmit } from "@/types/request/category.request";
@@ -69,6 +69,8 @@ export function CreateCategoryDialog({
           <DialogTitle className="text-xl font-semibold text-white">
             Thêm thể loại mới
           </DialogTitle>
+          <DialogDescription>
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
