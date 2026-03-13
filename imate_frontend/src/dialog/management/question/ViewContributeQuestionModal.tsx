@@ -4,15 +4,15 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+    DialogFooter,
   DialogClose,
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { getContributedQuestionDetail } from '@/services/questionService';
 import type { ContributedQuestionDetail } from '@/types/common/question';
-import { DIFFICULTY_MAP, LEVEL_MAP } from '@/constants/common';
+import { DIFFICULTY_MAP, DIFFICULTY_LEVEL } from '@/constants/common';
 import { toast } from 'react-toastify';
-import { StatusBadge } from '@/components/ui/status-badge';
 
 interface ViewContributeQuestionModalProps {
     questionId: number;
@@ -57,20 +57,6 @@ export function ViewContributeQuestionModal({
         }
     };
 
-    const getDifficultyStatus = (difficulty: number | null): "active" | "pending" | "error" | "inactive" | "draft" => {
-        if (difficulty === 0) return 'active';
-        if (difficulty === 1) return 'pending';
-        if (difficulty === 2) return 'error';
-        return 'inactive';
-    };
-
-    const getLevelStatus = (level: number | null): "active" | "pending" | "error" | "inactive" | "draft" => {
-        if (level === 0 || level === 1) return 'active';
-        if (level === 2 || level === 3) return 'pending';
-        if (level === 4 || level === 5) return 'error';
-        return 'inactive';
-    };
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -89,141 +75,147 @@ export function ViewContributeQuestionModal({
                         <p className="text-slate-400">Đang tải dữ liệu...</p>
                     </div>
                 ) : questionData ? (
-                    <div className="space-y-6">
-                        {/* Contributor Info */}
-                        <div className="bg-slate-800/40 border border-slate-700 rounded-lg p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div>
-                                    <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
-                                        Người đóng góp
-                                    </label>
-                                    <p className="text-sm text-slate-200 font-medium">
-                                        {questionData.creatorName || 'N/A'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
-                                        Công ty
-                                    </label>
-                                    <p className="text-sm text-slate-200 font-medium">
-                                        {questionData.companyName || 'N/A'}
-                                    </p>
-                                </div>
-                                <div>
-                                    <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">
-                                        Trạng thái
-                                    </label>
-                                    <StatusBadge status={questionData.isActive ? "active" : "inactive"}>
-                                        {questionData.isActive ? "Hoạt động" : "Vô hiệu"}
-                                    </StatusBadge>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Question Content */}
-                        <div className="space-y-2">
-                            <label className="block text-sm font-medium text-slate-200">
-                                Nội dung câu hỏi
-                            </label>
-                            <div className="w-full min-h-[8rem] rounded-lg px-4 py-3 bg-slate-800/40 border border-slate-700 text-slate-100 text-sm whitespace-pre-wrap">
-                                {questionData.content || 'Không có nội dung'}
-                            </div>
-                        </div>
-
-                        {/* Sample Answer */}
-                        {questionData.sampleAnswer && (
+                    <form className="space-y-6">
+                        <div className="space-y-6">
+                            {/* Question Content */}
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-200">
-                                    Câu trả lời
+                                    Nội dung câu hỏi <span className="text-red-400">*</span>
                                 </label>
-                                <div className="w-full min-h-[10rem] rounded-lg px-4 py-3 bg-slate-800/40 border border-slate-700 text-slate-100 text-sm whitespace-pre-wrap">
-                                    {questionData.sampleAnswer}
-                                </div>
+                                <textarea
+                                    value={questionData.content || ''}
+                                    readOnly
+                                    disabled
+                                    className="w-full h-32 rounded-lg px-4 py-3 bg-slate-800 border border-slate-700 text-slate-100 text-sm placeholder:text-slate-500 resize-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 outline-none transition-all"
+                                />
+                                <p className="text-xs text-slate-500">
+                                    {(questionData.content || '').length}/500 ký tự
+                                </p>
                             </div>
-                        )}
 
-                        {/* Difficulty and Level */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {/* Sample Answer */}
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-200">
-                                    Độ khó
+                                    Câu trả lời mẫu <span className="text-red-400">*</span>
                                 </label>
-                                <div>
-                                    <StatusBadge status={getDifficultyStatus(questionData.difficulty)}>
-                                        {questionData.difficulty !== null ? DIFFICULTY_MAP[questionData.difficulty as 0 | 1 | 2] : 'N/A'}
-                                    </StatusBadge>
-                                </div>
+                                <textarea
+                                    value={questionData.sampleAnswer || ''}
+                                    readOnly
+                                    disabled
+                                    className="w-full h-40 rounded-lg px-4 py-3 bg-slate-800 border border-slate-700 text-slate-100 text-sm placeholder:text-slate-500 resize-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 outline-none transition-all"
+                                />
+                                <p className="text-xs text-slate-500">
+                                    {(questionData.sampleAnswer || '').length}/2000 ký tự
+                                </p>
                             </div>
 
+                            {/* Difficulty Level */}
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-200">
-                                    Cấp độ
+                                    Cấp độ <span className="text-red-400">*</span>
                                 </label>
-                                <div>
-                                    <StatusBadge status={getLevelStatus(questionData.level)}>
-                                        {questionData.level !== null ? LEVEL_MAP[questionData.level as 0 | 1 | 2 | 3 | 4 | 5] : 'N/A'}
-                                    </StatusBadge>
+                                <div className="flex flex-wrap gap-3">
+                                    {([DIFFICULTY_LEVEL.EASY, DIFFICULTY_LEVEL.MEDIUM, DIFFICULTY_LEVEL.HARD] as const).map((level) => (
+                                        <button
+                                            key={level}
+                                            type="button"
+                                            disabled
+                                            className={`px-4 py-2 rounded-lg border text-sm font-medium transition-all cursor-not-allowed ${
+                                                questionData.difficulty === level
+                                                    ? 'border-indigo-500 bg-indigo-500/10 text-indigo-400'
+                                                    : 'border-slate-700 bg-slate-800 text-slate-400'
+                                            }`}
+                                        >
+                                            {DIFFICULTY_MAP[level]}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
-                        </div>
 
-                        {/* Categories */}
-                        {questionData.categoriesName && questionData.categoriesName.length > 0 && (
+                            {/* Categories */}
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-200">
-                                    Danh mục
+                                    Danh mục <span className="text-red-400">*</span>
                                 </label>
                                 <div className="flex flex-wrap gap-2">
-                                    {questionData.categoriesName.map((category, idx) => (
-                                        <StatusBadge key={idx} status="inactive">
+                                    {(questionData.categoriesName || []).map((category, idx) => (
+                                        <button
+                                            key={`${category}-${idx}`}
+                                            type="button"
+                                            disabled
+                                            className="px-4 py-2 rounded-lg border text-sm font-medium transition-all cursor-not-allowed border-indigo-500 bg-indigo-500/10 text-indigo-400"
+                                        >
                                             {category}
-                                        </StatusBadge>
+                                        </button>
                                     ))}
                                 </div>
                             </div>
-                        )}
 
-                        {/* Positions */}
-                        {questionData.positionsName && questionData.positionsName.length > 0 && (
+                            {/* Positions */}
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-200">
-                                    Vị trí
+                                    Vị trí <span className="text-red-400">*</span>
                                 </label>
                                 <div className="flex flex-wrap gap-2">
-                                    {questionData.positionsName.map((position, idx) => (
-                                        <StatusBadge key={idx} status="inactive">
+                                    {(questionData.positionsName || []).map((position, idx) => (
+                                        <button
+                                            key={`${position}-${idx}`}
+                                            type="button"
+                                            disabled
+                                            className="px-4 py-2 rounded-lg border text-sm font-medium transition-all cursor-not-allowed border-indigo-500 bg-indigo-500/10 text-indigo-400"
+                                        >
                                             {position}
-                                        </StatusBadge>
+                                        </button>
                                     ))}
                                 </div>
                             </div>
-                        )}
 
-                        {/* Skills */}
-                        {questionData.skillsName && questionData.skillsName.length > 0 && (
+                            {/* Skills */}
                             <div className="space-y-2">
                                 <label className="block text-sm font-medium text-slate-200">
-                                    Kỹ năng
+                                    Kỹ năng <span className="text-red-400">*</span>
                                 </label>
                                 <div className="flex flex-wrap gap-2">
-                                    {questionData.skillsName.map((skill, idx) => (
-                                        <StatusBadge key={idx} status="inactive">
+                                    {(questionData.skillsName || []).map((skill, idx) => (
+                                        <button
+                                            key={`${skill}-${idx}`}
+                                            type="button"
+                                            disabled
+                                            className="px-4 py-2 rounded-lg border text-sm font-medium transition-all cursor-not-allowed border-indigo-500 bg-indigo-500/10 text-indigo-400"
+                                        >
                                             {skill}
-                                        </StatusBadge>
+                                        </button>
                                     ))}
                                 </div>
                             </div>
-                        )}
 
-                        {/* Footer with Close Button */}
-                        <div className="flex justify-end pt-4 border-t border-slate-700">
+                            {/* Is Active */}
+                            <div className="flex items-center gap-3 p-4 rounded-lg bg-slate-800 border border-slate-700">
+                                <input
+                                    type="checkbox"
+                                    id="isActive"
+                                    checked={questionData.isActive}
+                                    readOnly
+                                    disabled
+                                    className="w-5 h-5 rounded border-slate-600 bg-slate-700 text-indigo-500 focus:ring-2 focus:ring-primary/50 focus:ring-offset-0"
+                                />
+                                <label htmlFor="isActive" className="text-sm font-medium text-slate-200">
+                                    Kích hoạt câu hỏi
+                                </label>
+                            </div>
+                        </div>
+
+                        <DialogFooter>
                             <DialogClose asChild>
-                                <Button variant="outline">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                >
                                     Đóng
                                 </Button>
                             </DialogClose>
-                        </div>
-                    </div>
+                        </DialogFooter>
+                    </form>
                 ) : (
                     <div className="py-12 text-center text-slate-400">
                         Không tìm thấy dữ liệu câu hỏi.
